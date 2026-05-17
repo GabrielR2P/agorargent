@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' http://localhost:8000 https://*.r2.dev" />
+  <title>AgoraRgent — Dashboard</title>
+  <link rel="stylesheet" href="styles/style.css" />
+  <script>
+    (function(){var t=localStorage.getItem('theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})();
+  </script>
+</head>
+<body data-page="dashboard">
+
+<div class="app">
+
+  <!-- ── Sidebar ───────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">AGORARGENT</div>
+      <div class="tagline">Gestion financière</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Navigation</div>
+      <div class="nav-item active" data-section="accueil"><span class="nav-icon">◈</span> Dashboard</div>
+      <div class="nav-item" data-section="transactions"><span class="nav-icon">⇄</span> Transactions</div>
+      <div class="nav-item" data-section="membres"><span class="nav-icon">◎</span> Membres</div>
+      <div class="nav-item" data-section="evenements"><span class="nav-icon">◇</span> Événements</div>
+      <div class="nav-item" data-section="subventions"><span class="nav-icon">❖</span> Subventions</div>
+      <div class="nav-item" data-section="corbeille"><span class="nav-icon">⊗</span> Corbeille</div>
+      <div class="nav-item" data-section="tarifs"><span class="nav-icon">🎫</span> Tarifs</div>
+      <div class="nav-item" data-section="verifications"><span class="nav-icon">✅</span> Vérification</div>
+      <div class="nav-item" data-section="exports"><span class="nav-icon">⬇</span> Exports</div>
+      <div class="nav-item" data-section="budget"><span class="nav-icon">◫</span> Budget</div>
+      <div class="nav-item" data-section="parametres"><span class="nav-icon">⚙</span> Paramètres</div>
+    </nav>
+  </aside>
+
+  <!-- ── Main ──────────────────────────────────────────────── -->
+  <div class="main">
+
+    <header class="header">
+      <span class="header-title" id="header-title">Dashboard</span>
+      <div class="header-right">
+        <button id="btn-theme-toggle" class="btn-theme-toggle" title="Changer le thème">☀️</button>
+        <button id="btn-profil" class="user-badge" title="Mon profil">
+          <div class="user-avatar" id="user-avatar">–</div>
+          <span id="user-name">–</span>
+        </button>
+        <button id="logout-btn" class="btn btn-ghost">Déconnexion</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ══ Barre de période ══════════════════════════════════ -->
+      <div class="periode-bar" id="periode-bar">
+        <span class="periode-label">Période</span>
+        <select id="periode-select" class="periode-select">
+          <option value="mois">Ce mois</option>
+          <option value="3mois">3 derniers mois</option>
+          <option value="6mois">6 derniers mois</option>
+          <option value="annee">Cette année</option>
+          <option value="perso">Personnalisé</option>
+        </select>
+        <div id="periode-perso" class="periode-perso hidden">
+          <input type="date" id="periode-debut" class="periode-date" />
+          <span class="periode-sep">→</span>
+          <input type="date" id="periode-fin" class="periode-date" />
+        </div>
+        <button id="btn-periode-appliquer" class="btn btn-primary btn-sm">Appliquer</button>
+        <span id="periode-active-label" class="periode-active-label"></span>
+      </div>
+
+      <!-- ══ Bandeau alertes ═══════════════════════════════════ -->
+      <div id="alerte-banner" class="alerte-banner hidden">
+        ⚠️ <span id="alerte-banner-text"></span> —
+        <a id="alerte-banner-link" href="#">Voir les détails</a>
+      </div>
+
+      <!-- ══ Dashboard ═════════════════════════════════════════ -->
+      <section id="section-accueil" class="page-section active">
+        <div class="page-header page-header-row">
+          <div>
+            <h1>Vue d'ensemble</h1>
+            <p>Indicateurs financiers en temps réel</p>
+          </div>
+          <button id="btn-projection" class="btn btn-secondary">📈 Projection</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card stat-card-solde">
+            <div class="stat-label">Solde total</div>
+            <div class="stat-value" id="stat-solde">–</div>
+            <div class="stat-sub">Solde initial + transactions</div>
+          </div>
+          <div class="stat-card stat-card-recettes">
+            <div class="stat-label">Recettes de la période</div>
+            <div class="stat-value" id="stat-recettes">–</div>
+            <div class="stat-sub" id="stat-recettes-mois">–</div>
+          </div>
+          <div class="stat-card stat-card-depenses">
+            <div class="stat-label">Dépenses de la période</div>
+            <div class="stat-value" id="stat-depenses">–</div>
+            <div class="stat-sub" id="stat-depenses-mois">–</div>
+          </div>
+          <div class="stat-card stat-card-membres">
+            <div class="stat-label">Membres actifs</div>
+            <div class="stat-value" id="stat-membres">–</div>
+            <div class="stat-sub">Adhérents à jour</div>
+          </div>
+        </div>
+
+        <!-- Panneau de projection -->
+        <div id="projection-panel" class="projection-panel hidden">
+          <div class="projection-header">
+            <h3>📈 Projection financière</h3>
+            <div class="projection-date-wrap">
+              <label for="proj-date" style="font-size:13px;color:var(--muted)">Projeter au</label>
+              <input type="date" id="proj-date" class="periode-date" />
+              <button id="btn-proj-calculer" class="btn btn-primary btn-sm">Calculer</button>
+              <button id="btn-proj-fermer" class="btn btn-ghost btn-sm">✕ Fermer</button>
+            </div>
+          </div>
+          <div id="proj-results">
+            <p class="table-empty" style="padding:16px 0">Choisissez une date et cliquez sur Calculer.</p>
+          </div>
+        </div>
+
+        <div class="solde-par-compte-wrap">
+          <h3 class="solde-par-compte-title">Solde par compte</h3>
+          <div class="solde-par-compte" id="solde-par-compte">
+            <span class="table-loading">Chargement…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ Transactions ══════════════════════════════════════ -->
+      <section id="section-transactions" class="page-section">
+        <div class="page-header page-header-row">
+          <div><h1>Transactions</h1><p>Historique des recettes et dépenses</p></div>
+          <div style="display:flex;gap:8px">
+            <button id="btn-new-virement" class="btn btn-secondary">↔ Virement</button>
+            <button id="btn-new-transaction" class="btn btn-primary">+ Nouvelle transaction</button>
+          </div>
+        </div>
+        <div class="filters-row">
+          <input id="filter-tx-q" class="filter-input" type="text" placeholder="Rechercher une description…" />
+          <select id="filter-tx-type" class="filter-select">
+            <option value="">Tous les types</option>
+            <option value="recette">Recette</option>
+            <option value="depense">Dépense</option>
+          </select>
+          <select id="filter-tx-mois" class="filter-select">
+            <option value="">Tous les mois</option>
+            <option value="0">Janvier</option>
+            <option value="1">Février</option>
+            <option value="2">Mars</option>
+            <option value="3">Avril</option>
+            <option value="4">Mai</option>
+            <option value="5">Juin</option>
+            <option value="6">Juillet</option>
+            <option value="7">Août</option>
+            <option value="8">Septembre</option>
+            <option value="9">Octobre</option>
+            <option value="10">Novembre</option>
+            <option value="11">Décembre</option>
+          </select>
+          <select id="filter-tx-annee" class="filter-select">
+            <option value="">Toutes les années</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+          </select>
+          <select id="filter-tx-source" class="filter-select">
+            <option value="">Toutes les sources</option>
+            <option value="Virement">Virement</option>
+            <option value="Espèces">Espèces</option>
+            <option value="Chèque">Chèque</option>
+            <option value="Lydia">Lydia</option>
+            <option value="HelloAsso">HelloAsso</option>
+            <option value="Autre">Autre</option>
+          </select>
+          <button id="btn-reset-tx" class="btn-reset">Réinitialiser</button>
+        </div>
+        <div class="table-wrap">
+          <table id="tx-table" class="data-table">
+            <thead><tr>
+              <th data-sort-key="date">Date</th>
+              <th data-sort-key="description">Description</th>
+              <th>Catégorie</th>
+              <th data-sort-key="source_paiement">Source paiement</th>
+              <th data-sort-key="type">Type</th>
+              <th data-sort-key="montant">Montant</th>
+              <th>Justificatif</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="tx-tbody">
+              <tr><td colspan="8" class="table-loading">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="modal-transaction" class="modal-overlay hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2 id="modal-tx-title">Nouvelle transaction</h2>
+              <button id="modal-close" class="modal-close" type="button">✕</button>
+            </div>
+            <form id="form-transaction" novalidate>
+              <div class="modal-body">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="tx-date">Date</label>
+                    <input id="tx-date" type="date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="tx-montant">Montant (€)</label>
+                    <input id="tx-montant" type="number" min="0" step="0.01" placeholder="0.00" required />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="tx-type">Type</label>
+                  <select id="tx-type">
+                    <option value="recette">Recette</option>
+                    <option value="depense">Dépense</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="tx-description">Description</label>
+                  <input id="tx-description" type="text" placeholder="Libellé de la transaction" required />
+                </div>
+                <div class="form-group">
+                  <label for="tx-categorie">Catégorie</label>
+                  <select id="tx-categorie">
+                    <option value="">— Sans catégorie —</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="tx-source">Compte / Source de paiement</label>
+                  <select id="tx-source" required>
+                    <option value="">— Choisir —</option>
+                  </select>
+                </div>
+                <div id="modal-error" class="alert alert-error"></div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" id="modal-cancel" class="btn btn-ghost">Annuler</button>
+                <button type="submit" id="modal-submit" class="btn btn-primary">Enregistrer</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ Membres ════════════════════════════════════════════ -->
+      <section id="section-membres" class="page-section">
+        <div id="cotisation-stats-banner" class="cotisation-stats-banner hidden">
+          <div class="cot-stat">
+            <span id="cot-ont-paye">0</span>/<span id="cot-total">0</span>
+            membres ont payé leur cotisation
+          </div>
+          <div class="cot-progress-wrap">
+            <div class="cot-progress-bar"><div id="cot-progress-fill" class="cot-progress-fill"></div></div>
+          </div>
+          <div class="cot-stat"><span id="cot-montant">0 €</span> encaissés</div>
+          <button class="btn btn-sm" id="btn-voir-retardataires">Voir les retardataires</button>
+        </div>
+        <div class="page-header page-header-row">
+          <div><h1>Membres</h1><p>Gestion des adhérents</p></div>
+          <button id="btn-new-membre" class="btn btn-primary">+ Nouveau membre</button>
+        </div>
+        <div class="filters-row">
+          <input id="filter-mb-q" class="filter-input" type="text" placeholder="Rechercher par nom, prénom, email…" />
+          <select id="filter-mb-type" class="filter-select">
+            <option value="">Tous les types</option>
+            <option value="normal">Normal</option>
+            <option value="reduit">Réduit</option>
+            <option value="honneur">Honneur</option>
+          </select>
+          <select id="filter-mb-statut" class="filter-select">
+            <option value="">Tous les statuts</option>
+            <option value="true">Actif</option>
+            <option value="false">Inactif</option>
+          </select>
+          <button id="btn-reset-mb" class="btn-reset">Réinitialiser</button>
+        </div>
+        <div class="table-wrap">
+          <table id="membres-table" class="data-table">
+            <thead><tr>
+              <th data-sort-key="nom">Nom</th>
+              <th data-sort-key="prenom">Prénom</th>
+              <th data-sort-key="email">Email</th>
+              <th>Téléphone</th>
+              <th data-sort-key="type_adhesion">Type adhésion</th>
+              <th data-sort-key="actif">Statut</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="membres-tbody">
+              <tr><td colspan="7" class="table-loading">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="modal-membre" class="modal-overlay hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2 id="modal-membre-title">Nouveau membre</h2>
+              <button id="modal-membre-close" class="modal-close" type="button">✕</button>
+            </div>
+            <form id="form-membre" novalidate>
+              <div class="modal-body">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="mb-nom">Nom</label>
+                    <input id="mb-nom" type="text" placeholder="Dupont" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="mb-prenom">Prénom</label>
+                    <input id="mb-prenom" type="text" placeholder="Jean" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="mb-email">Email</label>
+                    <input id="mb-email" type="email" placeholder="jean@exemple.fr" />
+                  </div>
+                  <div class="form-group">
+                    <label for="mb-telephone">Téléphone</label>
+                    <input id="mb-telephone" type="tel" placeholder="06 00 00 00 00" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="mb-type">Type d'adhésion</label>
+                    <select id="mb-type">
+                      <option value="normal">Normal</option>
+                      <option value="reduit">Réduit</option>
+                      <option value="honneur">Honneur</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="mb-date">Date d'adhésion</label>
+                    <input id="mb-date" type="date" required />
+                  </div>
+                </div>
+                <div id="modal-membre-error" class="alert alert-error"></div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" id="modal-membre-cancel" class="btn btn-ghost">Annuler</button>
+                <button type="submit" id="modal-membre-submit" class="btn btn-primary">Enregistrer</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="modal-cotisations" class="modal-overlay hidden">
+          <div class="modal modal-wide">
+            <div class="modal-header">
+              <h2 id="cotisations-modal-title">Cotisations</h2>
+              <button id="modal-cotisations-close" class="modal-close" type="button">✕</button>
+            </div>
+            <div class="modal-body cotisations-split">
+              <div class="cotisations-history">
+                <h3>Historique</h3>
+                <div class="table-wrap" style="margin-top:12px">
+                  <table class="data-table">
+                    <thead><tr><th>Exercice</th><th>Montant</th><th>Date paiement</th><th>Statut</th></tr></thead>
+                    <tbody id="cotisations-tbody">
+                      <tr><td colspan="4" class="table-loading">Chargement…</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="cotisations-add">
+                <h3>Nouvelle cotisation</h3>
+                <form id="form-cotisation" novalidate>
+                  <div class="form-group">
+                    <label for="cot-exercice">Exercice (année)</label>
+                    <input id="cot-exercice" type="number" min="2000" max="2099" placeholder="2025" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="cot-montant">Montant (€)</label>
+                    <input id="cot-montant" type="number" min="0" step="0.01" placeholder="0.00" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="cot-date">Date de paiement</label>
+                    <input id="cot-date" type="date" />
+                  </div>
+                  <div class="form-group">
+                    <label for="cot-statut">Statut</label>
+                    <select id="cot-statut">
+                      <option value="en_attente">En attente</option>
+                      <option value="payee">Payée</option>
+                      <option value="exonere">Exonéré</option>
+                    </select>
+                  </div>
+                  <div id="modal-cotisation-error" class="alert alert-error"></div>
+                  <button type="submit" id="modal-cotisation-submit" class="btn btn-primary btn-block">Ajouter</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ Événements ════════════════════════════════════════ -->
+      <section id="section-evenements" class="page-section">
+        <div class="page-header page-header-row">
+          <div><h1>Événements</h1><p>Suivi budgétaire des événements</p></div>
+          <button id="btn-new-evenement" class="btn btn-primary">+ Nouvel événement</button>
+        </div>
+        <div class="filters-row">
+          <input id="filter-ev-q" class="filter-input" type="text" placeholder="Rechercher un événement…" />
+          <select id="filter-ev-statut" class="filter-select">
+            <option value="">Tous les statuts</option>
+            <option value="prevu">Prévu</option>
+            <option value="en_cours">En cours</option>
+            <option value="termine">Terminé</option>
+            <option value="annule">Annulé</option>
+          </select>
+          <button id="btn-reset-ev" class="btn-reset">Réinitialiser</button>
+        </div>
+        <div class="table-wrap">
+          <table id="evenements-table" class="data-table">
+            <thead><tr>
+              <th data-sort-key="nom">Nom</th>
+              <th data-sort-key="date_debut">Date début</th>
+              <th data-sort-key="date_fin">Date fin</th>
+              <th data-sort-key="budget_prevu">Budget prévu</th>
+              <th data-sort-key="recettes_prevues">Recettes prévues</th>
+              <th data-sort-key="bilan_prevu">Bilan prévu</th>
+              <th data-sort-key="bilan_reel">Bilan réel</th>
+              <th data-sort-key="statut">Statut</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="evenements-tbody">
+              <tr><td colspan="9" class="table-loading">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="modal-evenement" class="modal-overlay hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2 id="modal-evenement-title">Nouvel événement</h2>
+              <button id="modal-evenement-close" class="modal-close" type="button">✕</button>
+            </div>
+            <form id="form-evenement" novalidate>
+              <div class="modal-body">
+                <div class="form-group">
+                  <label for="ev-nom">Nom de l'événement</label>
+                  <input id="ev-nom" type="text" placeholder="Assemblée générale…" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="ev-date-debut">Date début</label>
+                    <input id="ev-date-debut" type="date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="ev-date-fin">Date fin</label>
+                    <input id="ev-date-fin" type="date" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="ev-budget">Budget prévu (€)</label>
+                    <input id="ev-budget" type="number" min="0" step="0.01" placeholder="0.00" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="ev-recettes-prevues">Recettes prévues (€)</label>
+                    <input id="ev-recettes-prevues" type="number" min="0" step="0.01" placeholder="0.00" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ev-statut">Statut</label>
+                  <select id="ev-statut">
+                    <option value="prevu">Prévu</option>
+                    <option value="en_cours">En cours</option>
+                    <option value="termine">Terminé</option>
+                    <option value="annule">Annulé</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="ev-description">Description</label>
+                  <input id="ev-description" type="text" placeholder="Description optionnelle…" />
+                </div>
+                <div id="modal-evenement-error" class="alert alert-error"></div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" id="modal-evenement-cancel" class="btn btn-ghost">Annuler</button>
+                <button type="submit" id="modal-evenement-submit" class="btn btn-primary">Enregistrer</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ Subventions ════════════════════════════════════════ -->
+      <section id="section-subventions" class="page-section">
+        <div class="page-header page-header-row">
+          <div><h1>Subventions</h1><p>Suivi des financements externes</p></div>
+          <button id="btn-new-subvention" class="btn btn-primary">+ Nouvelle subvention</button>
+        </div>
+        <div class="filters-row">
+          <input id="filter-sv-q" class="filter-input" type="text" placeholder="Rechercher par financeur ou objet…" />
+          <select id="filter-sv-statut" class="filter-select">
+            <option value="">Tous les statuts</option>
+            <option value="en_attente">En attente</option>
+            <option value="accordee">Accordée</option>
+            <option value="versee">Versée</option>
+            <option value="refusee">Refusée</option>
+          </select>
+          <button id="btn-reset-sv" class="btn-reset">Réinitialiser</button>
+        </div>
+        <div class="table-wrap">
+          <table id="subventions-table" class="data-table">
+            <thead><tr>
+              <th data-sort-key="financeur">Financeur</th>
+              <th data-sort-key="objet">Objet</th>
+              <th data-sort-key="montant_accorde">Accordé</th>
+              <th data-sort-key="montant_verse">Versé</th>
+              <th>Progression</th>
+              <th data-sort-key="statut">Statut</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="subventions-tbody">
+              <tr><td colspan="7" class="table-loading">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="modal-subvention" class="modal-overlay hidden">
+          <div class="modal">
+            <div class="modal-header">
+              <h2 id="modal-subvention-title">Nouvelle subvention</h2>
+              <button id="modal-subvention-close" class="modal-close" type="button">✕</button>
+            </div>
+            <form id="form-subvention" novalidate>
+              <div class="modal-body">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="sv-financeur">Financeur</label>
+                    <input id="sv-financeur" type="text" placeholder="Région, Mairie…" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="sv-statut">Statut</label>
+                    <select id="sv-statut">
+                      <option value="en_attente">En attente</option>
+                      <option value="accordee">Accordée</option>
+                      <option value="versee">Versée</option>
+                      <option value="refusee">Refusée</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="sv-objet">Objet</label>
+                  <input id="sv-objet" type="text" placeholder="Objet de la subvention…" required />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="sv-montant-accorde">Montant accordé (€)</label>
+                    <input id="sv-montant-accorde" type="number" min="0" step="0.01" placeholder="0.00" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="sv-montant-verse">Montant versé (€)</label>
+                    <input id="sv-montant-verse" type="number" min="0" step="0.01" placeholder="0.00" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="sv-date-accord">Date d'accord</label>
+                    <input id="sv-date-accord" type="date" />
+                  </div>
+                  <div class="form-group">
+                    <label for="sv-conditions">Conditions</label>
+                    <input id="sv-conditions" type="text" placeholder="Conditions optionnelles…" />
+                  </div>
+                </div>
+                <div id="modal-subvention-error" class="alert alert-error"></div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" id="modal-subvention-cancel" class="btn btn-ghost">Annuler</button>
+                <button type="submit" id="modal-subvention-submit" class="btn btn-primary">Enregistrer</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <!-- Modale : lier subvention ↔ événements / transactions -->
+        <div id="modal-lier-subvention" class="modal-overlay hidden">
+          <div class="modal modal-wide">
+            <div class="modal-header">
+              <h2 id="modal-lier-title">Liaisons</h2>
+              <button id="modal-lier-close" class="modal-close" type="button">✕</button>
+            </div>
+            <div class="modal-body" style="padding:0">
+              <div class="tab-bar">
+                <button class="tab-btn active" data-tab="lier-evenements">Événements</button>
+                <button class="tab-btn" data-tab="lier-transactions">Transactions</button>
+              </div>
+              <div id="lier-evenements" class="tab-panel active">
+                <div class="lier-split">
+                  <div>
+                    <h3>Liés</h3>
+                    <ul id="lier-ev-linked" class="liaison-list"></ul>
+                  </div>
+                  <div>
+                    <h3>Disponibles</h3>
+                    <ul id="lier-ev-available" class="liaison-list"></ul>
+                  </div>
+                </div>
+              </div>
+              <div id="lier-transactions" class="tab-panel">
+                <div class="lier-split">
+                  <div>
+                    <h3>Liés</h3>
+                    <ul id="lier-tx-linked" class="liaison-list"></ul>
+                  </div>
+                  <div>
+                    <h3>Disponibles</h3>
+                    <ul id="lier-tx-available" class="liaison-list"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ Tarifs ════════════════════════════════════════════════ -->
+      <section id="section-tarifs" class="page-section">
+        <div class="page-header page-header-row">
+          <div><h1>Tarifs</h1><p>Grille tarifaire et suivi des ventes</p></div>
+          <button id="btn-new-tarif" class="btn btn-primary">+ Nouveau tarif</button>
+        </div>
+        <div class="table-wrap">
+          <table id="tarifs-table" class="data-table">
+            <thead><tr>
+              <th data-sort-key="nom">Nom</th>
+              <th>Description</th>
+              <th data-sort-key="prix">Prix</th>
+              <th data-sort-key="places_max">Places max</th>
+              <th data-sort-key="places_vendues">Vendues</th>
+              <th>Progression</th>
+              <th>Événement</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="tarifs-tbody">
+              <tr><td colspan="8" class="table-loading">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══ Vérification caisse ═══════════════════════════════ -->
+      <section id="section-verifications" class="page-section">
+        <div class="page-header page-header-row">
+          <div><h1>Vérification caisse</h1><p>Contrôle des soldes réels vs théoriques</p></div>
+          <button id="btn-new-verification" class="btn btn-primary">+ Nouvelle vérification</button>
+        </div>
+        <div class="table-wrap">
+          <table id="verifications-table" class="data-table">
+            <thead><tr>
+              <th data-sort-key="date_verification">Date</th>
+              <th>Compte</th>
+              <th>Événement</th>
+              <th data-sort-key="montant_theorique">Théorique</th>
+              <th data-sort-key="montant_reel">Réel</th>
+              <th data-sort-key="ecart">Écart</th>
+              <th data-sort-key="statut">Statut</th>
+              <th>Note</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="verifications-tbody">
+              <tr><td colspan="9" class="table-loading">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══ Corbeille ════════════════════════════════════════════ -->
+      <section id="section-corbeille" class="page-section">
+        <div class="page-header page-header-row">
+          <div><h1>Corbeille</h1><p>Éléments supprimés — restaurables 30 jours</p></div>
+        </div>
+        <div class="filters-row">
+          <input id="filter-cb-q" class="filter-input" type="text" placeholder="Rechercher…" />
+          <select id="filter-cb-table" class="filter-select">
+            <option value="">Toutes les tables</option>
+            <option value="transactions">Transactions</option>
+            <option value="membres">Membres</option>
+            <option value="evenements">Événements</option>
+            <option value="subventions">Subventions</option>
+          </select>
+          <button id="btn-reset-cb" class="btn-reset">Réinitialiser</button>
+        </div>
+        <div class="table-wrap">
+          <table id="corbeille-table" class="data-table">
+            <thead><tr>
+              <th data-sort-key="supprime_le">Date suppression</th>
+              <th data-sort-key="table_source">Table</th>
+              <th>Aperçu</th>
+              <th data-sort-key="expire_le">Expire le</th>
+              <th>Actions</th>
+            </tr></thead>
+            <tbody id="corbeille-tbody">
+              <tr><td colspan="5" class="table-loading">Chargement…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══ Exports ══════════════════════════════════════════ -->
+      <section id="section-exports" class="page-section">
+        <div class="page-header">
+          <h1>Exports</h1>
+          <p>Télécharger les données en PDF ou Excel</p>
+        </div>
+        <div class="export-grid">
+
+          <div class="export-card">
+            <div class="export-icon">📋</div>
+            <h3>Bilan annuel PDF</h3>
+            <p>Rapport complet de l'exercice : résumé financier, transactions, membres, subventions et événements.</p>
+            <button id="btn-export-bilan" class="btn btn-primary">Télécharger le PDF</button>
+            <div id="export-bilan-status" class="upload-status"></div>
+          </div>
+
+          <div class="export-card">
+            <div class="export-icon">📊</div>
+            <h3>Transactions Excel</h3>
+            <p>Toutes les transactions avec résumés automatiques par mois et par catégorie.</p>
+            <button id="btn-export-tx" class="btn btn-primary">Télécharger l'Excel</button>
+            <div id="export-tx-status" class="upload-status"></div>
+          </div>
+
+          <div class="export-card">
+            <div class="export-icon">👥</div>
+            <h3>Membres Excel</h3>
+            <p>Liste des membres avec statut de cotisation de l'exercice courant et historique complet.</p>
+            <button id="btn-export-mb" class="btn btn-primary">Télécharger l'Excel</button>
+            <div id="export-mb-status" class="upload-status"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══ Budget ══════════════════════════════════════════════ -->
+      <section id="section-budget" class="page-section">
+        <div class="page-header page-header-row">
+          <div>
+            <h1>Budget prévisionnel</h1>
+            <p>Suivi prévu vs réel par catégorie</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <select id="budget-exercice" class="filter-select">
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+            </select>
+            <button class="btn btn-primary" id="btn-new-budget">+ Définir budget</button>
+          </div>
+        </div>
+        <div class="budget-grid">
+
+          <div class="budget-col">
+            <h3 class="budget-col-title">Recettes</h3>
+            <div class="table-wrap">
+              <table class="data-table budget-table">
+                <colgroup>
+                  <col class="bcol-cat">
+                  <col class="bcol-num">
+                  <col class="bcol-num">
+                  <col class="bcol-num">
+                  <col class="bcol-pct">
+                  <col class="bcol-act">
+                </colgroup>
+                <thead><tr>
+                  <th>Catégorie</th>
+                  <th class="col-num">Prévu</th>
+                  <th class="col-num">Réel</th>
+                  <th class="col-num">Écart</th>
+                  <th class="col-pct">%</th>
+                  <th></th>
+                </tr></thead>
+                <tbody id="budget-recettes-tbody"></tbody>
+                <tfoot>
+                  <tr class="budget-total-row">
+                    <td>Total</td>
+                    <td class="col-num" id="budget-recettes-total-prevu">—</td>
+                    <td class="col-num" id="budget-recettes-total-reel">—</td>
+                    <td class="col-num" id="budget-recettes-total-ecart">—</td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="budget-col">
+            <h3 class="budget-col-title">Dépenses</h3>
+            <div class="table-wrap">
+              <table class="data-table budget-table">
+                <colgroup>
+                  <col class="bcol-cat">
+                  <col class="bcol-num">
+                  <col class="bcol-num">
+                  <col class="bcol-num">
+                  <col class="bcol-pct">
+                  <col class="bcol-act">
+                </colgroup>
+                <thead><tr>
+                  <th>Catégorie</th>
+                  <th class="col-num">Prévu</th>
+                  <th class="col-num">Réel</th>
+                  <th class="col-num">Écart</th>
+                  <th class="col-pct">%</th>
+                  <th></th>
+                </tr></thead>
+                <tbody id="budget-depenses-tbody"></tbody>
+                <tfoot>
+                  <tr class="budget-total-row">
+                    <td>Total</td>
+                    <td class="col-num" id="budget-depenses-total-prevu">—</td>
+                    <td class="col-num" id="budget-depenses-total-reel">—</td>
+                    <td class="col-num" id="budget-depenses-total-ecart">—</td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Modale budget -->
+      <div class="modal-overlay hidden" id="modal-budget-overlay">
+        <div class="modal">
+          <div class="modal-header">
+            <h2>Définir un budget</h2>
+            <button id="btn-budget-close" class="modal-close" type="button">✕</button>
+          </div>
+          <form id="form-budget" novalidate>
+            <div class="modal-body">
+              <div class="form-group">
+                <label for="budget-categorie">Catégorie</label>
+                <select id="budget-categorie"></select>
+              </div>
+              <div class="form-group">
+                <label for="budget-exercice-modal">Exercice</label>
+                <input type="number" id="budget-exercice-modal" min="2000" max="2099" value="2026" />
+              </div>
+              <div class="form-group">
+                <label for="budget-montant">Montant prévu (€)</label>
+                <input type="number" id="budget-montant" min="0" step="0.01" placeholder="0.00" required />
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-ghost" id="btn-cancel-budget">Annuler</button>
+              <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ══ Paramètres ══════════════════════════════════════════ -->
+      <section id="section-parametres" class="page-section">
+        <div class="page-header">
+          <h1>Paramètres</h1>
+          <p>Comptes bancaires, catégories et utilisateurs</p>
+        </div>
+        <div class="settings-tabs">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="settings-comptes">Comptes bancaires</button>
+            <button class="tab-btn" data-tab="settings-categories">Catégories</button>
+            <button class="tab-btn" data-tab="settings-utilisateurs">Utilisateurs</button>
+            <button class="tab-btn" data-tab="settings-exercices">Exercices</button>
+            <button class="tab-btn" data-tab="settings-journal">Journal</button>
+          </div>
+
+          <!-- Comptes bancaires -->
+          <div id="settings-comptes" class="tab-panel active">
+            <div class="page-header-row" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+              <span></span>
+              <button id="btn-new-compte" class="btn btn-primary">+ Nouveau compte</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Nom</th>
+                  <th>Type</th>
+                  <th>Solde initial</th>
+                  <th>Solde réel</th>
+                  <th>Transactions</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr></thead>
+                <tbody id="comptes-tbody">
+                  <tr><td colspan="7" class="table-loading">Chargement…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Catégories -->
+          <div id="settings-categories" class="tab-panel">
+            <div class="page-header-row" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+              <span></span>
+              <button id="btn-new-categorie" class="btn btn-primary">+ Nouvelle catégorie</button>
+            </div>
+            <div class="categories-split">
+              <div class="categories-col">
+                <h3 class="categories-col-title recette-title">Recettes</h3>
+                <ul id="categories-recettes" class="categories-list"></ul>
+              </div>
+              <div class="categories-col">
+                <h3 class="categories-col-title depense-title">Dépenses</h3>
+                <ul id="categories-depenses" class="categories-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Utilisateurs -->
+          <div id="settings-utilisateurs" class="tab-panel">
+            <div class="page-header-row" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+              <span></span>
+              <button id="btn-inviter" class="btn btn-primary">✉️ Inviter un utilisateur</button>
+            </div>
+            <div class="table-wrap" style="margin-top:8px">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Nom</th>
+                  <th>Prénom</th>
+                  <th>Email</th>
+                  <th>Rôle</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr></thead>
+                <tbody id="utilisateurs-tbody">
+                  <tr><td colspan="6" class="table-loading">Chargement…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Exercices -->
+          <div id="settings-exercices" class="tab-panel">
+            <div class="page-header-row" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+              <span></span>
+              <button id="btn-new-exercice" class="btn btn-primary">+ Nouvel exercice</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Année</th>
+                  <th>Date début</th>
+                  <th>Date fin</th>
+                  <th>Statut</th>
+                  <th>Solde clôture</th>
+                  <th>Actions</th>
+                </tr></thead>
+                <tbody id="exercices-tbody">
+                  <tr><td colspan="6" class="table-loading">Chargement…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Journal -->
+          <div id="settings-journal" class="tab-panel">
+            <div class="filters-row" style="margin-bottom:16px">
+              <select id="filter-journal-table" class="filter-select">
+                <option value="">Toutes les tables</option>
+                <option value="transactions">Transactions</option>
+                <option value="membres">Membres</option>
+                <option value="subventions">Subventions</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr>
+                  <th>Date/heure</th>
+                  <th>Utilisateur</th>
+                  <th>Action</th>
+                  <th>Table</th>
+                  <th>Détails</th>
+                </tr></thead>
+                <tbody id="journal-tbody">
+                  <tr><td colspan="5" class="table-loading">Chargement…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div><!-- .content -->
+  </div><!-- .main -->
+</div><!-- .app -->
+
+<!-- ── Modal compte bancaire ─────────────────────────────────── -->
+<div id="modal-compte" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-compte-title">Nouveau compte</h2>
+      <button id="modal-compte-close" class="modal-close" type="button">✕</button>
+    </div>
+    <form id="form-compte" novalidate>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="cp-nom">Nom du compte</label>
+          <input id="cp-nom" type="text" placeholder="Compte courant BNP…" required />
+        </div>
+        <div class="form-group">
+          <label for="cp-type">Type</label>
+          <select id="cp-type">
+            <option value="courant">Courant</option>
+            <option value="livret">Livret</option>
+            <option value="especes">Espèces</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cp-solde">Solde initial (€)</label>
+          <input id="cp-solde" type="number" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div id="modal-compte-error" class="alert alert-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-compte-cancel" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="modal-compte-submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal catégorie ──────────────────────────────────────── -->
+<div id="modal-categorie" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-categorie-title">Nouvelle catégorie</h2>
+      <button id="modal-categorie-close" class="modal-close" type="button">✕</button>
+    </div>
+    <form id="form-categorie" novalidate>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="cat-nom">Nom</label>
+          <input id="cat-nom" type="text" placeholder="Matériel, Adhésions…" required />
+        </div>
+        <div class="form-group">
+          <label for="cat-type">Type</label>
+          <select id="cat-type">
+            <option value="recette">Recette</option>
+            <option value="depense">Dépense</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cat-couleur">Couleur</label>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input id="cat-couleur" type="color" value="#c9a84c" style="width:48px;height:36px;border:none;background:none;cursor:pointer" />
+            <span id="cat-couleur-preview" class="color-preview" style="background:#c9a84c"></span>
+            <span id="cat-couleur-hex" style="font-size:13px;color:var(--text-muted)">#c9a84c</span>
+          </div>
+        </div>
+        <div id="modal-categorie-error" class="alert alert-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-categorie-cancel" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="modal-categorie-submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Virement modal ───────────────────────────────────────── -->
+<div id="modal-virement" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Nouveau virement</h2>
+      <button id="modal-virement-close" class="modal-close" type="button">✕</button>
+    </div>
+    <form id="form-virement" novalidate>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="vir-source">Compte source</label>
+          <select id="vir-source" required>
+            <option value="">— Choisir —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="vir-destination">Compte destination</label>
+          <select id="vir-destination" required>
+            <option value="">— Choisir —</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vir-montant">Montant (€)</label>
+            <input id="vir-montant" type="number" min="0.01" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label for="vir-date">Date</label>
+            <input id="vir-date" type="date" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="vir-description">Description</label>
+          <input id="vir-description" type="text" placeholder="Objet du virement…" required />
+        </div>
+        <div id="modal-virement-error" class="alert alert-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-virement-cancel" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="modal-virement-submit" class="btn btn-primary">Effectuer le virement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Justificatifs modal ──────────────────────────────────── -->
+<div id="modal-justificatifs" class="modal-overlay hidden">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 id="modal-just-title">Justificatifs</h2>
+      <button id="modal-just-close" class="modal-close" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <ul id="justificatif-list" class="justificatif-list">
+        <li class="justificatif-empty">Chargement…</li>
+      </ul>
+      <div class="upload-zone" id="upload-zone">
+        <p class="upload-zone-label">PDF, JPEG, PNG ou WebP — plusieurs fichiers acceptés</p>
+        <label class="btn btn-primary upload-zone-btn">
+          📎 Choisir des fichiers
+          <input type="file" id="tx-just-file" multiple accept="image/*,application/pdf" style="display:none" />
+        </label>
+        <div id="just-upload-status" class="upload-status"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="modal-just-done" class="btn btn-ghost">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal tarif ───────────────────────────────────────── -->
+<div id="modal-tarif" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-tarif-title">Nouveau tarif</h2>
+      <button id="modal-tarif-close" class="modal-close" type="button">✕</button>
+    </div>
+    <form id="form-tarif" novalidate>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="tarif-nom">Nom du tarif</label>
+          <input id="tarif-nom" type="text" placeholder="Entrée adulte, Pass week-end…" required />
+        </div>
+        <div class="form-group">
+          <label for="tarif-description">Description</label>
+          <input id="tarif-description" type="text" placeholder="Description optionnelle…" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tarif-prix">Prix (€)</label>
+            <input id="tarif-prix" type="number" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label for="tarif-places-max">Places max (vide = illimité)</label>
+            <input id="tarif-places-max" type="number" min="1" placeholder="Illimité" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="tarif-categorie">Catégorie recette (optionnel)</label>
+          <select id="tarif-categorie"><option value="">— Sans catégorie —</option></select>
+        </div>
+        <div class="form-group">
+          <label for="tarif-evenement">Événement lié (optionnel)</label>
+          <select id="tarif-evenement"><option value="">— Aucun événement —</option></select>
+        </div>
+        <div id="modal-tarif-error" class="alert alert-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-tarif-cancel" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="modal-tarif-submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal vente tarif ─────────────────────────────────── -->
+<div id="modal-vente" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-vente-title">Vendre des places</h2>
+      <button id="modal-vente-close" class="modal-close" type="button">✕</button>
+    </div>
+    <form id="form-vente" novalidate>
+      <div class="modal-body">
+        <div id="vente-tarif-info" class="vente-info"></div>
+        <div class="form-group">
+          <label for="vente-quantite">Quantité</label>
+          <input id="vente-quantite" type="number" min="1" value="1" required />
+        </div>
+        <div class="vente-total" id="vente-total">Total : —</div>
+        <div id="modal-vente-error" class="alert alert-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-vente-cancel" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="modal-vente-submit" class="btn btn-primary">🛒 Confirmer la vente</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal nouvelle vérification ──────────────────────── -->
+<div id="modal-verification" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Nouvelle vérification de caisse</h2>
+      <button id="modal-verification-close" class="modal-close" type="button">✕</button>
+    </div>
+    <form id="form-verification" novalidate>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="vca-compte">Compte bancaire</label>
+          <select id="vca-compte" required><option value="">— Choisir un compte —</option></select>
+        </div>
+        <div class="form-group">
+          <label for="vca-evenement">Événement lié (optionnel)</label>
+          <select id="vca-evenement"><option value="">— Aucun événement —</option></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vca-date">Date de vérification</label>
+            <input id="vca-date" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="vca-marge">Marge d'erreur (€)</label>
+            <input id="vca-marge" type="number" min="0" step="0.01" value="5" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="vca-montant-reel">Montant réel compté (€)</label>
+          <input id="vca-montant-reel" type="number" min="0" step="0.01" placeholder="0.00" required />
+        </div>
+        <div id="vca-preview" class="vca-preview"></div>
+        <div id="modal-verification-error" class="alert alert-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-verification-cancel" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="modal-verification-submit" class="btn btn-primary">Créer la vérification</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal mise à jour vérification ───────────────────── -->
+<div id="modal-vca-update" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-vca-update-title">Mettre à jour</h2>
+      <button id="modal-vca-update-close" class="modal-close" type="button">✕</button>
+    </div>
+    <form id="form-vca-update" novalidate>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="vca-update-statut">Nouveau statut</label>
+          <select id="vca-update-statut">
+            <option value="valide">✓ Valider</option>
+            <option value="corrige">✎ Corriger</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="vca-update-note">Note explicative</label>
+          <input id="vca-update-note" type="text" placeholder="Explication, montant corrigé…" />
+        </div>
+        <div id="modal-vca-update-error" class="alert alert-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-vca-update-cancel" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="modal-vca-update-submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Profil overlay + panel (slide from right) ─────────────── -->
+<div id="profil-overlay" class="profil-overlay hidden"></div>
+<aside id="profil-panel" class="profil-panel">
+  <div class="profil-panel-header">
+    <h2>Mon profil</h2>
+    <button id="profil-close" class="modal-close" type="button">✕</button>
+  </div>
+  <div class="profil-panel-body">
+    <div class="profil-section">
+      <div class="profil-info-grid">
+        <span class="profil-info-label">Nom</span>
+        <span class="profil-info-value" id="profil-nom">—</span>
+        <span class="profil-info-label">Prénom</span>
+        <span class="profil-info-value" id="profil-prenom">—</span>
+        <span class="profil-info-label">Email</span>
+        <span class="profil-info-value" id="profil-email">—</span>
+        <span class="profil-info-label">Rôle</span>
+        <span class="profil-info-value" id="profil-role">—</span>
+      </div>
+    </div>
+    <div class="profil-section">
+      <h3 class="profil-section-title">Modifier mes informations</h3>
+      <form id="form-profil" novalidate>
+        <div class="form-group">
+          <label for="profil-edit-nom">Nom</label>
+          <input id="profil-edit-nom" type="text" />
+        </div>
+        <div class="form-group">
+          <label for="profil-edit-prenom">Prénom</label>
+          <input id="profil-edit-prenom" type="text" />
+        </div>
+        <div id="profil-edit-error" class="alert alert-error"></div>
+        <button type="submit" id="profil-submit" class="btn btn-primary" style="width:100%">Enregistrer</button>
+      </form>
+    </div>
+    <div class="profil-section">
+      <h3 class="profil-section-title">Changer mon mot de passe</h3>
+      <form id="form-password" novalidate>
+        <div class="form-group">
+          <label for="pwd-ancien">Ancien mot de passe</label>
+          <input id="pwd-ancien" type="password" />
+        </div>
+        <div class="form-group">
+          <label for="pwd-nouveau">Nouveau mot de passe</label>
+          <input id="pwd-nouveau" type="password" placeholder="8 caractères minimum" />
+        </div>
+        <div class="form-group">
+          <label for="pwd-confirmer">Confirmer le nouveau mot de passe</label>
+          <input id="pwd-confirmer" type="password" />
+        </div>
+        <div id="pwd-error" class="alert alert-error"></div>
+        <button type="submit" id="pwd-submit" class="btn btn-primary" style="width:100%">Changer le mot de passe</button>
+      </form>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Modal inviter un utilisateur ──────────────────────────── -->
+<div id="modal-inviter" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Inviter un utilisateur</h2>
+      <button id="modal-inviter-close" class="modal-close" type="button">✕</button>
+    </div>
+    <form id="form-inviter" novalidate>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="invite-nom">Nom</label>
+            <input id="invite-nom" type="text" required />
+          </div>
+          <div class="form-group">
+            <label for="invite-prenom">Prénom</label>
+            <input id="invite-prenom" type="text" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="invite-email">Email</label>
+          <input id="invite-email" type="email" required />
+        </div>
+        <div class="form-group">
+          <label for="invite-role">Rôle</label>
+          <select id="invite-role">
+            <option value="lecteur">Lecteur</option>
+            <option value="tresorier">Trésorier</option>
+            <option value="admin">Administrateur</option>
+          </select>
+        </div>
+        <div id="invite-temp-password" class="temp-password-alert hidden"></div>
+        <div id="modal-inviter-error" class="alert alert-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-inviter-cancel" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="modal-inviter-submit" class="btn btn-primary">✉️ Inviter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal nouvel exercice ──────────────────────────────────── -->
+<div id="modal-exercice" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Nouvel exercice</h2>
+      <button id="modal-exercice-close" class="modal-close" type="button">✕</button>
+    </div>
+    <form id="form-exercice" novalidate>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="ex-annee">Année</label>
+          <input id="ex-annee" type="number" min="2000" max="2099" placeholder="2026" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ex-date-debut">Date début</label>
+            <input id="ex-date-debut" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="ex-date-fin">Date fin</label>
+            <input id="ex-date-fin" type="date" required />
+          </div>
+        </div>
+        <div id="modal-exercice-error" class="alert alert-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modal-exercice-cancel" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="modal-exercice-submit" class="btn btn-primary">Créer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Modal bilan exercice ───────────────────────────────────── -->
+<div id="modal-bilan" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-bilan-title">Bilan de l'exercice</h2>
+      <button id="modal-bilan-close" class="modal-close" type="button">✕</button>
+    </div>
+    <div class="modal-body" id="modal-bilan-body">
+      <p class="table-loading">Chargement…</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="modal-bilan-fermer" class="btn btn-ghost">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script src="scripts/app.js"></script>
+</body>
+</html>

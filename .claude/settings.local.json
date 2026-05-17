@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-Content \"c:\\\\Users\\\\roger\\\\Documents\\\\CODE\\\\AGORARGENT\\\\frontend\\\\renderer\\\\styles\\\\style.css\")",
+      "Bash(Measure-Object -Line)",
+      "Bash(Get-ChildItem \"c:\\\\Users\\\\roger\\\\Documents\\\\CODE\\\\AGORARGENT\" -Recurse -Filter \"app.js\")",
+      "Bash(Select-Object FullName)",
+      "PowerShell(\\(Get-Content \"c:\\\\Users\\\\roger\\\\Documents\\\\CODE\\\\AGORARGENT\\\\frontend\\\\renderer\\\\scripts\\\\app.js\" | Measure-Object -Line\\).Lines)",
+      "PowerShell(\\(Get-Content \"c:\\\\Users\\\\roger\\\\Documents\\\\CODE\\\\AGORARGENT\\\\frontend\\\\renderer\\\\styles\\\\style.css\" | Measure-Object -Line\\).Lines)"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' http://localhost:8000 https://*.r2.dev" />
+  <title>AgoraRgent — Connexion</title>
+  <link rel="stylesheet" href="styles/style.css" />
+</head>
+<body data-page="login">
+
+  <div class="login-wrap">
+    <div class="login-card" style="animation-delay:0.05s">
+
+      <div class="login-logo">
+        <div class="brand">AGORARGENT</div>
+        <div class="tagline">Gestion financière associative</div>
+      </div>
+
+      <div id="login-error" class="alert alert-error"></div>
+
+      <form id="login-form" autocomplete="off" novalidate>
+        <div class="form-group">
+          <label for="email">Adresse e-mail</label>
+          <input id="email" type="email" placeholder="exemple@association.fr" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+          <input id="password" type="password" placeholder="••••••••" required />
+        </div>
+        <button id="login-btn" type="submit" class="btn btn-primary">
+          Se connecter
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <script src="scripts/app.js"></script>
+</body>
+</html>
