@@ -1,7 +1,6 @@
 fastapi
 pydantic[email]
 uvicorn[standard]
-supabase
 psycopg2-binary
 python-jose[cryptography]
 passlib[bcrypt]
@@ -11,3 +10,4 @@ reportlab
 openpyxl
 boto3
 slowapi
+bcrypt==4.0.1
